@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0e1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Study Tracker">
+<link rel="manifest" href="manifest.json">
+<title>Study Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Noto+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --card: #111827;
+    --border: #1e2d45;
+    --accent1: #f59e0b;
+    --accent2: #3b82f6;
+    --accent3: #10b981;
+    --accent4: #a78bfa;
+    --accent5: #f43f5e;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --green: #16a34a;
+    --green-bg: #052e16;
+    --green-border: #16a34a;
+    --red: #dc2626;
+    --red-bg: #2d0a0a;
+    --red-border: #dc2626;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans', sans-serif;
+    min-height: 100vh;
+    padding: 0 0 100px 0;
+    background-image: radial-gradient(ellipse at 20% 10%, #1e3a5f22 0%, transparent 50%),
+                      radial-gradient(ellipse at 80% 90%, #7c3aed11 0%, transparent 50%);
+  }
+
+  /* TOP HEADER */
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: #0a0e1acc;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px 10px;
+  }
+  .app-header h1 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    background: linear-gradient(90deg, var(--accent1), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .app-header .subtitle {
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+  .progress-bar-wrap {
+    margin-top: 10px;
+    background: #1e2d45;
+    border-radius: 99px;
+    height: 6px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent1), var(--accent2));
+    transition: width 0.4s ease;
+  }
+  .progress-label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-top: 4px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .progress-label span { color: var(--accent1); font-weight: 600; }
+
+  /* DAY TABS */
+  .day-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 14px 16px 8px;
+    scrollbar-width: none;
+  }
+  .day-tabs::-webkit-scrollbar { display: none; }
+  .day-tab {
+    flex-shrink: 0;
+    padding: 7px 16px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .day-tab.active {
+    background: var(--accent2);
+    border-color: var(--accent2);
+    color: #fff;
+  }
+  .day-tab.sat { }
+  .day-tab.sun { }
+
+  /* CONTENT */
+  .content { padding: 8px 16px; }
+
+  .day-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 10px 0 10px 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .day-label .day-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+  }
+  .day-label .day-done-badge {
+    font-size: 0.65rem;
+    background: var(--green);
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 99px;
+    letter-spacing: 0.5px;
+  }
+
+  /* SESSION CARD */
+  .session-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1.5px solid var(--border);
+    background: #ffffff06;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+    user-select: none;
+  }
+  .session-card:active { transform: scale(0.97); }
+
+  .session-card.done {
+    background: var(--green-bg);
+    border-color: var(--green-border);
+  }
+  .session-card.skipped {
+    background: var(--red-bg);
+    border-color: var(--red-border);
+  }
+  .session-card.break-card {
+    background: transparent;
+    border-color: #1e2d45;
+    cursor: default;
+    padding: 8px 16px;
+    opacity: 0.6;
+  }
+
+  .session-status-dot {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: #1e2d45;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 1rem;
+    transition: all 0.25s;
+  }
+  .session-card.done .session-status-dot {
+    background: var(--green);
+    border-color: var(--green);
+  }
+  .session-card.skipped .session-status-dot {
+    background: var(--red);
+    border-color: var(--red);
+  }
+
+  .session-info { flex: 1; min-width: 0; }
+  .session-subject {
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .session-card.done .session-subject { color: #4ade80; }
+  .session-card.skipped .session-subject { color: #f87171; }
+
+  .session-meta {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .session-hrs {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .session-card.done .session-hrs { color: #4ade80; }
+  .session-card.skipped .session-hrs { color: #f87171; }
+
+  .break-label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-style: italic;
+    letter-spacing: 0.5px;
+  }
+
+  /* HINT */
+  .hint-bar {
+    text-align: center;
+    font-size: 0.72rem;
+    color: var(--muted);
+    padding: 6px 0 2px;
+    letter-spacing: 0.5px;
+  }
+
+  /* RESET BTN */
+  .reset-btn {
+    display: block;
+    margin: 20px auto 0;
+    padding: 10px 28px;
+    background: transparent;
+    border: 1px solid #334155;
+    border-radius: 99px;
+    color: var(--muted);
+    font-size: 0.8rem;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+  }
+  .reset-btn:hover { border-color: var(--accent5); color: var(--accent5); }
+
+  /* WEEKLY SUMMARY */
+  .weekly-section {
+    margin: 24px 16px 0;
+  }
+  .weekly-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+  .weekly-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .weekly-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .weekly-card .wc-label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .weekly-card .wc-total {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .weekly-card .wc-done {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .weekly-card .wc-bar {
+    margin-top: 8px;
+    background: #1e2d45;
+    border-radius: 99px;
+    height: 4px;
+    overflow: hidden;
+  }
+  .weekly-card .wc-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  .total-card {
+    margin-top: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .total-card .tc-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .total-card .tc-val {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, var(--accent1), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: #0f172acc;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 8px 0 16px;
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    padding: 4px 0;
+    color: var(--muted);
+    font-size: 0.65rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-item.active { color: var(--accent2); }
+  .nav-item .nav-icon { font-size: 1.2rem; }
+
+  /* PAGE */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* RIPPLE */
+  @keyframes ripple {
+    to { transform: scale(4); opacity: 0; }
+  }
+  .ripple-effect {
+    position: absolute;
+    border-radius: 50%;
+    width: 40px; height: 40px;
+    background: rgba(255,255,255,0.15);
+    transform: scale(0);
+    animation: ripple 0.5s linear;
+    pointer-events: none;
+  }
+
+  .no-revision-badge {
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-align: center;
+    border: 1px dashed #334155;
+    border-radius: 8px;
+    padding: 7px;
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+  }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <h1>📚 Study Tracker</h1>
+  <div class="subtitle">Weekly Study Plan · Tap to Mark Progress</div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="mainProgressBar" style="width:0%"></div>
+  </div>
+  <div class="progress-label">
+    <span id="progressText">0 / 0 sessions done</span>
+    <span id="progressPct">0%</span>
+  </div>
+</div>
+
+<!-- DAY TABS -->
+<div class="day-tabs" id="dayTabs"></div>
+
+<!-- PAGES -->
+<div class="content">
+  <div class="hint-bar">👆 Tap session to mark ✅ Done &nbsp;|&nbsp; Tap again for ❌ Skipped &nbsp;|&nbsp; Tap again to Reset</div>
+  <div id="dayContent"></div>
+  <button class="reset-btn" onclick="resetDay()">🔄 Reset Today's Progress</button>
+
+  <!-- WEEKLY SUMMARY -->
+  <div class="weekly-section">
+    <div class="weekly-title">📊 Weekly Subject Total</div>
+    <div class="weekly-cards" id="weeklyCards"></div>
+    <div class="total-card">
+      <div class="tc-label">Total Weekly</div>
+      <div class="tc-val" id="totalWeeklyVal">38h planned</div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <div class="nav-item active" onclick="switchTab('schedule')">
+    <div class="nav-icon">📅</div>
+    <div>Schedule</div>
+  </div>
+  <div class="nav-item" onclick="switchTab('progress')">
+    <div class="nav-icon">📈</div>
+    <div>Progress</div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+
+const schedule = {
+  Monday: {
+    color: '#3b82f6',
+    noRevision: true,
+    sessions: [
+      { id:'mon1', subject:'Maths', time:'8:00 PM – 10:30 PM', hrs:'2.5h', type:'maths' },
+      { id:'mon2', subject:'Break', time:'10:30 PM – 10:45 PM', hrs:'15m', type:'break' },
+      { id:'mon3', subject:'General Studies', time:'10:45 PM – 12:45 AM', hrs:'2h', type:'gs' },
+    ]
+  },
+  Tuesday: {
+    color: '#a78bfa',
+    sessions: [
+      { id:'tue1', subject:'Revision · Mon (Maths + GS)', time:'8:00 PM – 8:45 PM', hrs:'0.75h', type:'revision' },
+      { id:'tue2', subject:'Reasoning', time:'8:45 PM – 10:45 PM', hrs:'2h', type:'reasoning' },
+      { id:'tue3', subject:'Break', time:'10:45 PM – 11:00 PM', hrs:'15m', type:'break' },
+      { id:'tue4', subject:'English', time:'11:00 PM – 1:30 AM', hrs:'2.5h', type:'english' },
+    ]
+  },
+  Wednesday: {
+    color: '#3b82f6',
+    sessions: [
+      { id:'wed1', subject:'Maths', time:'8:00 PM – 10:30 PM', hrs:'2.5h', type:'maths' },
+      { id:'wed2', subject:'Break', time:'10:30 PM – 10:45 PM', hrs:'15m', type:'break' },
+      { id:'wed3', subject:'General Studies', time:'10:45 PM – 12:30 AM', hrs:'1.75h', type:'gs' },
+      { id:'wed4', subject:'Revision · Tue (Reasoning + English)', time:'12:30 AM – 1:15 AM', hrs:'0.75h', type:'revision' },
+    ]
+  },
+  Thursday: {
+    color: '#a78bfa',
+    sessions: [
+      { id:'thu1', subject:'Revision · Wed (Maths + GS)', time:'8:00 PM – 8:45 PM', hrs:'0.75h', type:'revision' },
+      { id:'thu2', subject:'Reasoning', time:'8:45 PM – 10:45 PM', hrs:'2h', type:'reasoning' },
+      { id:'thu3', subject:'Break', time:'10:45 PM – 11:00 PM', hrs:'15m', type:'break' },
+      { id:'thu4', subject:'English', time:'11:00 PM – 1:30 AM', hrs:'2.5h', type:'english' },
+    ]
+  },
+  Friday: {
+    color: '#3b82f6',
+    sessions: [
+      { id:'fri1', subject:'Maths', time:'8:00 PM – 10:30 PM', hrs:'2.5h', type:'maths' },
+      { id:'fri2', subject:'Break', time:'10:30 PM – 10:45 PM', hrs:'15m', type:'break' },
+      { id:'fri3', subject:'General Studies', time:'10:45 PM – 12:30 AM', hrs:'1.75h', type:'gs' },
+      { id:'fri4', subject:'Revision · Thu (Reasoning + English)', time:'12:30 AM – 1:15 AM', hrs:'0.75h', type:'revision' },
+    ]
+  },
+  Saturday: {
+    color: '#10b981',
+    sessions: [
+      { id:'sat1', subject:'Maths', time:'10:00 AM – 1:30 PM', hrs:'3.5h', type:'maths' },
+      { id:'sat2', subject:'Break', time:'1:30 PM – 1:45 PM', hrs:'15m', type:'break' },
+      { id:'sat3', subject:'General Studies', time:'1:45 PM – 4:15 PM', hrs:'2.5h', type:'gs' },
+      { id:'sat4', subject:'Break', time:'4:15 PM – 4:30 PM', hrs:'15m', type:'break' },
+      { id:'sat5', subject:'English', time:'4:30 PM – 7:30 PM', hrs:'3h', type:'english' },
+    ]
+  },
+  Sunday: {
+    color: '#f43f5e',
+    sessions: [
+      { id:'sun1', subject:'Full Week Revision (All Subjects)', time:'12:00 PM – 2:30 PM', hrs:'2.5h', type:'revision' },
+      { id:'sun2', subject:'Break', time:'2:30 PM – 2:45 PM', hrs:'15m', type:'break' },
+      { id:'sun3', subject:'Maths', time:'2:45 PM – 5:45 PM', hrs:'3h', type:'maths' },
+      { id:'sun4', subject:'Break', time:'5:45 PM – 6:00 PM', hrs:'15m', type:'break' },
+      { id:'sun5', subject:'General Studies', time:'6:00 PM – 8:00 PM', hrs:'2h', type:'gs' },
+      { id:'sun6', subject:'Break', time:'8:00 PM – 8:15 PM', hrs:'15m', type:'break' },
+      { id:'sun7', subject:'English', time:'8:15 PM – 10:15 PM', hrs:'2h', type:'english' },
+    ]
+  }
+};
+
+const weeklyPlan = {
+  Maths:          { total: 14, color: '#3b82f6' },
+  'General Studies': { total: 10, color: '#10b981' },
+  Reasoning:      { total: 4,  color: '#a78bfa' },
+  English:        { total: 10, color: '#f43f5e' },
+};
+
+const typeEmoji = { maths:'🔢', gs:'🌍', reasoning:'🧠', english:'📖', revision:'🔄', break:'☕' };
+const typeColor = { maths:'#3b82f6', gs:'#10b981', reasoning:'#a78bfa', english:'#f43f5e', revision:'#f59e0b', break:'#334155' };
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let state = {}; // { sessionId: 'done' | 'skipped' | null }
+let currentDay = DAYS[new Date().getDay() === 0 ? 6 : new Date().getDay() - 1];
+
+function loadState() {
+  try { state = JSON.parse(localStorage.getItem('studyTrackerState') || '{}'); } catch(e) { state = {}; }
+}
+function saveState() {
+  localStorage.setItem('studyTrackerState', JSON.stringify(state));
+}
+
+// ─── RENDER TABS ─────────────────────────────────────────────────────────────
+function renderTabs() {
+  const container = document.getElementById('dayTabs');
+  container.innerHTML = DAYS.map(day => `
+    <div class="day-tab ${day === currentDay ? 'active' : ''}" onclick="selectDay('${day}')">${day.slice(0,3)}</div>
+  `).join('');
+}
+
+// ─── RENDER DAY ───────────────────────────────────────────────────────────────
+function renderDay() {
+  const day = schedule[currentDay];
+  const container = document.getElementById('dayContent');
+  let html = '';
+
+  if (day.noRevision) {
+    html += `<div class="no-revision-badge">✦ No Revision — Week Start</div>`;
+  }
+
+  day.sessions.forEach(s => {
+    if (s.type === 'break') {
+      html += `<div class="session-card break-card">
+        <span style="font-size:1rem">☕</span>
+        <span class="break-label">${s.subject} &nbsp;·&nbsp; ${s.time}</span>
+      </div>`;
+      return;
+    }
+    const st = state[s.id] || null;
+    const cls = st === 'done' ? 'done' : st === 'skipped' ? 'skipped' : '';
+    const icon = st === 'done' ? '✅' : st === 'skipped' ? '❌' : typeEmoji[s.type] || '📌';
+    html += `<div class="session-card ${cls}" onclick="toggleSession('${s.id}', this)" id="card-${s.id}">
+      <div class="session-status-dot">${icon}</div>
+      <div class="session-info">
+        <div class="session-subject">${s.subject}</div>
+        <div class="session-meta">${s.time}</div>
+      </div>
+      <div class="session-hrs">${s.hrs}</div>
+    </div>`;
+  });
+
+  container.innerHTML = html;
+  updateProgress();
+  updateWeekly();
+}
+
+// ─── TOGGLE SESSION ───────────────────────────────────────────────────────────
+function toggleSession(id, el) {
+  const cur = state[id] || null;
+  if (cur === null) state[id] = 'done';
+  else if (cur === 'done') state[id] = 'skipped';
+  else state[id] = null;
+  saveState();
+
+  // Ripple
+  const r = document.createElement('div');
+  r.className = 'ripple-effect';
+  el.appendChild(r);
+  setTimeout(() => r.remove(), 600);
+
+  renderDay();
+}
+
+// ─── RESET DAY ────────────────────────────────────────────────────────────────
+function resetDay() {
+  const day = schedule[currentDay];
+  day.sessions.forEach(s => { delete state[s.id]; });
+  saveState();
+  renderDay();
+}
+
+// ─── SELECT DAY ──────────────────────────────────────────────────────────────
+function selectDay(day) {
+  currentDay = day;
+  renderTabs();
+  renderDay();
+}
+
+// ─── PROGRESS ────────────────────────────────────────────────────────────────
+function updateProgress() {
+  let total = 0, done = 0;
+  DAYS.forEach(day => {
+    schedule[day].sessions.forEach(s => {
+      if (s.type === 'break') return;
+      total++;
+      if (state[s.id] === 'done') done++;
+    });
+  });
+  const pct = total ? Math.round(done / total * 100) : 0;
+  document.getElementById('mainProgressBar').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${done} / ${total} sessions done`;
+  document.getElementById('progressPct').textContent = pct + '%';
+}
+
+// ─── WEEKLY SUBJECT TOTAL ────────────────────────────────────────────────────
+function getSubjectDoneHours() {
+  const done = { Maths: 0, 'General Studies': 0, Reasoning: 0, English: 0 };
+  const typeMap = { maths: 'Maths', gs: 'General Studies', reasoning: 'Reasoning', english: 'English' };
+  DAYS.forEach(day => {
+    schedule[day].sessions.forEach(s => {
+      if (!typeMap[s.type]) return;
+      if (state[s.id] === 'done') {
+        const h = parseFloat(s.hrs);
+        done[typeMap[s.type]] += h;
+      }
+    });
+  });
+  return done;
+}
+
+function updateWeekly() {
+  const done = getSubjectDoneHours();
+  const container = document.getElementById('weeklyCards');
+  container.innerHTML = Object.entries(weeklyPlan).map(([subj, info]) => {
+    const d = Math.round(done[subj] * 10) / 10;
+    const pct = Math.min(100, Math.round(d / info.total * 100));
+    return `<div class="weekly-card">
+      <div class="wc-label">${subj}</div>
+      <div class="wc-total" style="color:${info.color}">${d}h <span style="font-size:0.85rem;color:var(--muted)">/ ${info.total}h</span></div>
+      <div class="wc-done">${pct}% completed</div>
+      <div class="wc-bar"><div class="wc-bar-fill" style="width:${pct}%;background:${info.color}"></div></div>
+    </div>`;
+  }).join('');
+
+  const totalDone = Object.values(done).reduce((a,b) => a+b, 0);
+  document.getElementById('totalWeeklyVal').textContent = `${Math.round(totalDone*10)/10}h / 38h`;
+}
+
+// ─── NAV ─────────────────────────────────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+loadState();
+renderTabs();
+renderDay();
+
+// PWA install prompt
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+});
+</script>
+</body>
+</html>
